@@ -1,0 +1,5 @@
+// 截几张图看看：node shot.mjs 名字 "脚本;脚本" ... 每段脚本跑完截一张。脚本里 S=舞台，T(毫秒,次数)=往前走
+import { serve, launch } from './cdp.mjs'; import path from 'node:path'; const R = path.resolve(import.meta.dirname, '..'), [name, ...steps] = process.argv.slice(2); const W = +(process.env.W || 360), H = +(process.env.H || 780), D = +(process.env.D || 1.5);
+const srv = await serve(R), b = await launch({ gpu: true }), p = await b.page({ width: W, height: H, dpr: D }); await p.goto(srv.url + 'game/index.html'); for (let i = 0; i < 100; i++) { await new Promise(r => setTimeout(r, 60)); if (await p.ev('!!(window.__bug&&__bug.ready)')) break; } await p.ev('window.S=window.__bug;window.T=(ms,n=1)=>__tick(ms,n);T(16.667,3)');
+let i = 0; for (const s of steps) { const r = await p.ev(`(()=>{${s}})()`); if (r !== undefined && r !== null) console.log(JSON.stringify(r)); await p.shot(`${R}/tools/out/${name}/${String(i++).padStart(2, '0')}.png`); }
+console.log(p.logs.slice(0, 8).join('\n') || '无报错'); await b.close(); srv.close(); process.exit(0);

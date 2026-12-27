@@ -1,0 +1,4 @@
+// 量“手拍在哪”和“坏在哪”差多少像素，按第几次拍空分开看
+import { createSim } from '../game/core/sim.js'; import { CONFIG as C } from '../game/core/config.js'; import { itemGap, seeded } from '../game/core/rules.js';
+const by = {}, all = []; for (let r = 0; r < 600; r++) { const s = createSim(seeded(r + 1)), rng = seeded(r + 999); let wait = .5; for (let k = 0; k < 6000 && s.phase === 'play'; k++) { s.update(1 / 60); wait -= 1 / 60; if (wait <= 0) { s.tap(s.bug.x, s.bug.y); wait = .45 + rng() * .9; } for (const e of s.events) if (e.type === 'break' || e.id && e.n) { const g = itemGap(e.id, e.x, e.y); all.push(g); (by[e.n] ||= []).push(g); } s.events.length = 0; } }
+const q = (a, p) => Math.round([...a].sort((x, y) => x - y)[Math.floor(a.length * p)]); console.log('全部 中位', q(all, .5), '九成', q(all, .9), '超过200的占', (all.filter(g => g > 200).length / all.length * 100).toFixed(1) + '%'); for (const n in by) console.log('第' + n + '次', '中位', q(by[n], .5), '九成', q(by[n], .9), '样本', by[n].length);

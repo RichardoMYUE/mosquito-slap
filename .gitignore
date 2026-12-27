@@ -1,0 +1,9 @@
+.douyin-interact-bridge-cli/
+game/douyin-interact-bridge-sdk.js
+game/safe-layout.js
+game/pointer-coordinates.js
+game/cloud-progress.js
+game/.dy/
+node_modules/
+__pycache__/
+out/
